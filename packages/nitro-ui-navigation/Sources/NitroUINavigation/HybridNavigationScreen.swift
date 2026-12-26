@@ -43,7 +43,10 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 
   var title: String? {
     get { return viewController.viewController.title }
-    set { viewController.viewController.title = newValue }
+    set {
+      viewController.viewController.title = newValue
+      needsTabBarItemUpdate = true
+    }
   }
 
   var headerTintColor: Double? {
@@ -74,48 +77,22 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 
   var tabBarBadge: String? {
     get { return viewController.viewController.tabBarItem.badgeValue }
-    set { viewController.viewController.tabBarItem.badgeValue = newValue }
+    set {
+      viewController.viewController.tabBarItem.badgeValue = newValue
+      needsTabBarItemUpdate = true
+    }
   }
 
-  var tabBarSearch = false {
+  private var needsTabBarItemUpdate = false
+
+  var tabBarRole: TabBarRole? {
     didSet {
-      guard tabBarSearch != oldValue else { return }
-      // A tab can't change its class, so the tabs take a new one.
-      tabStorage = nil
+      guard tabBarRole != oldValue else { return }
       needsTabsUpdate = true
     }
   }
 
   private var needsTabsUpdate = false
-  // The `UITab` that shows this screen in tabs from iOS 26. Stored properties can't be limited to an OS version.
-  private var tabStorage: AnyObject?
-
-  /// The tab that shows this screen in a tab bar controller's `tabs`.
-  @available(iOS 26, *)
-  var tab: UITab {
-    if let tab = tabStorage as? UITab { return tab }
-    let controller = viewController.viewController
-    let tab: UITab
-    if tabBarSearch {
-      tab = UISearchTab { _ in controller }
-    } else {
-      tab = UITab(title: "", image: nil, identifier: UUID().uuidString) { _ in controller }
-    }
-    tabStorage = tab
-    updateTab()
-    return tab
-  }
-
-  /// Copies the tab bar item to the tab. The tab bar shows the tab's own title, image and badge.
-  private func updateTab() {
-    guard #available(iOS 26, *), let tab = tabStorage as? UITab else { return }
-    let controller = viewController.viewController
-    let item: UITabBarItem = controller.tabBarItem
-    tab.title = controller.title ?? ""
-    // A search tab without an icon keeps the system one.
-    tab.image = item.image ?? (tab is UISearchTab ? UIImage(systemName: "magnifyingglass") : nil)
-    tab.badgeValue = item.badgeValue
-  }
 
   var sheetAllowedDetents: [Double]? {
     didSet { needsSheetUpdate = true }
@@ -147,12 +124,16 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     if needsTabBarIconUpdate {
       needsTabBarIconUpdate = false
       try updateTabBarIcon()
+      needsTabBarItemUpdate = true
     }
     if needsTabsUpdate {
       needsTabsUpdate = false
-      try (parentReference as? HybridNavigationTabs)?.updateControllers()
+      try (parentReference as? HybridNavigationTabs)?.tabBarRoleChanged()
     }
-    updateTab()
+    if needsTabBarItemUpdate {
+      needsTabBarItemUpdate = false
+      (parentReference as? HybridNavigationTabs)?.tabBarItemChanged(in: viewController.viewController)
+    }
   }
 
   private func updateHeaderTint() throws {
@@ -247,7 +228,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
         let image = try await promise.await()
         guard let self, self.isTabBarIcon(loader) else { return }
         item.image = image.uiImage
-        self.updateTab()
+        (self.parentReference as? HybridNavigationTabs)?.tabBarItemChanged(in: self.viewController.viewController)
       } catch {
         UncaughtErrorReporter.reportAssetFailure(error)
       }

@@ -1,4 +1,4 @@
-// From iOS 26 the tab navigator shows its screens as UIKit tabs so a search tab can sit apart from the bar.
+// From iOS 26 the tab navigator shows its screens as UIKit tabs, so it can have a search tab.
 // Selecting a route must still show its screen, also when the route is the search tab. See margelo/nitro-ui#1548.
 import { useLayoutEffect } from 'react'
 import { describe, expect, it, render, waitFor } from 'nitro-ui-harness'

@@ -86,8 +86,8 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 
   internal var onTabBarItemChanged: (() -> Unit)? = null
 
-  // Android has no separate search tab.
-  override var tabBarSearch: Boolean = false
+  // Tab roles are iOS only.
+  override var tabBarRole: TabBarRole? = null
 
   private var needsTabBarIconUpdate = false
   private val handler = createMainHandler()

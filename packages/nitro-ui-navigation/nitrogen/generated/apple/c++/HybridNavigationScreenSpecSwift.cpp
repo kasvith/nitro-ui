@@ -102,12 +102,12 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setTabBarBadge(tabBarBadge);
   }
 
-  bool HybridNavigationScreenSpecSwift::getTabBarSearch() {
-    return _swiftPart.getTabBarSearch();
+  swift::Optional<::NitroUINavigation::TabBarRole> HybridNavigationScreenSpecSwift::getTabBarRole() {
+    return _swiftPart.getTabBarRole();
   }
 
-  void HybridNavigationScreenSpecSwift::setTabBarSearch(bool tabBarSearch) {
-    return _swiftPart.setTabBarSearch(tabBarSearch);
+  void HybridNavigationScreenSpecSwift::setTabBarRole(const swift::Optional<::NitroUINavigation::TabBarRole>& tabBarRole) {
+    return _swiftPart.setTabBarRole(tabBarRole);
   }
 
   swift::Optional<swift::Array<double>> HybridNavigationScreenSpecSwift::getSheetAllowedDetents() {
@@ -167,7 +167,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("tabBarImage", &HybridNavigationScreenSpecSwift::getTabBarImage, &HybridNavigationScreenSpecSwift::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &HybridNavigationScreenSpecSwift::getTabBarSFSymbol, &HybridNavigationScreenSpecSwift::setTabBarSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &HybridNavigationScreenSpecSwift::getTabBarBadge, &HybridNavigationScreenSpecSwift::setTabBarBadge);
-      clazz.registerHybridProperty("tabBarSearch", &HybridNavigationScreenSpecSwift::getTabBarSearch, &HybridNavigationScreenSpecSwift::setTabBarSearch);
+      clazz.registerHybridProperty("tabBarRole", &HybridNavigationScreenSpecSwift::getTabBarRole, &HybridNavigationScreenSpecSwift::setTabBarRole);
       clazz.registerHybridProperty("sheetAllowedDetents", &HybridNavigationScreenSpecSwift::getSheetAllowedDetents, &HybridNavigationScreenSpecSwift::setSheetAllowedDetents);
       clazz.registerHybridProperty("sheetInitialDetentIndex", &HybridNavigationScreenSpecSwift::getSheetInitialDetentIndex, &HybridNavigationScreenSpecSwift::setSheetInitialDetentIndex);
       clazz.registerHybridProperty("sheetGrabberVisible", &HybridNavigationScreenSpecSwift::getSheetGrabberVisible, &HybridNavigationScreenSpecSwift::setSheetGrabberVisible);
